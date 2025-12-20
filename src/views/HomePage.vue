@@ -70,11 +70,11 @@ import { grandkidsData } from '@/grandkids';
 import { kidsData } from '@/kids';
 import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar, IonButtons, IonButton, IonIcon, IonItemSliding, IonItem, IonLabel, IonItemOptions, IonItemOption, IonListHeader, IonList } from '@ionic/vue';
 import { addCircleSharp, giftSharp, removeCircleSharp, shuffleSharp, trashSharp } from 'ionicons/icons';
-import { onMounted } from 'vue';
+import { onMounted, toRaw } from 'vue';
 import { ref } from 'vue';
 
-const lists = ref<any[]>([[], [], []]);
-const listLabels = ref<string[]>(['Grandkids', 'Kids (Home Gifts)', 'Kids (Games)']);
+const lists = ref<any[][]>([[], [], []]);
+const listLabels = ref<string[]>(['Grandkids', 'Home Gifts', 'Games']);
 
 onMounted(() => {
   loadData();
@@ -82,11 +82,12 @@ onMounted(() => {
 
 const loadData = () => {
   const storedLists = localStorage.getItem('lists');
-  lists.value = storedLists ? JSON.parse(storedLists) : [
-    grandkidsData.toSorted((a,b) => a.name.localeCompare(b.name)),
-    kidsData.toSorted((a,b) => a.name.localeCompare(b.name)),
-    structuredClone(kidsData).toSorted((a,b) => b.name.localeCompare(a.name)),
-  ];
+  lists.value = storedLists ? JSON.parse(storedLists) 
+    : [
+      grandkidsData.toSorted((a,b) => a.name.localeCompare(b.name)),
+      kidsData.toSorted((a,b) => a.name.localeCompare(b.name)),
+      structuredClone(kidsData).toSorted((a,b) => b.name.localeCompare(a.name)),
+    ];
   if (!storedLists) {
     selectFirsts();
   }
@@ -99,7 +100,6 @@ const selectPerson = (listNo: number, index: number) => {
 };
 
 const incrementCount = (listNo: number) => {
-  // const list = lists.value[listNo];
   const personIndex = lists.value[listNo].findIndex((p: any) => p.selected);
   lists.value[listNo][personIndex].giftCount += 1;
   const nextIndex = lists.value[listNo][personIndex].giftCount % 2 
@@ -107,11 +107,6 @@ const incrementCount = (listNo: number) => {
     : Math.max(personIndex - 1, 0);
   lists.value[listNo][personIndex].selected = false;
   lists.value[listNo][nextIndex].selected = true;
-  // lists.value = [
-  //   listNo === 0 ? list : lists.value[0],
-  //   listNo === 1 ? list : lists.value[1],
-  //   listNo === 2 ? list : lists.value[2],
-  // ];
   saveAll();
 };
 
@@ -125,31 +120,36 @@ const toggleDelete = (person: any) => {
   saveAll();
 };
 
-const shufflePeople = () => {
-  if (confirm('Shuffle the lists?')) {
-    for (let i = 0; i < lists.value.length; i++) {
-      lists.value[i] = shuffleList(lists.value[i]);
-      lists.value[i].forEach((p: any) => p.selected = false);
-    }
-    selectFirsts();
-    saveAll();
-  }
-};
-
 const selectFirsts = () => {
   for (let i = 0; i < lists.value.length; i++) {
+    for (let p = 0; p < lists.value[i].length; p++) {
+      lists.value[i][p].selected = false;
+    }
     if (lists.value[i].length > 0) {
-      lists.value[i].forEach((p: any) => p.selected = false);
       lists.value[i][0].selected = true;
     }
   }
 };
 
+const shufflePeople = () => {
+  if (confirm('Shuffle the lists?')) {
+    lists.value[0] = shuffleList(lists.value[0]);
+    lists.value[1] = shuffleList(lists.value[1]);
+    lists.value[2] = structuredClone(toRaw(lists.value[1])).toReversed();
+    selectFirsts();
+    saveAll();
+  }
+};
+
 const shuffleList = (list: any[]): any[] => {
-  const shuffled = [...list];
+  const shuffled = JSON.parse(JSON.stringify(list));
   for (let i = shuffled.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  for (let p = 0; p < shuffled.length; p++) {
+    shuffled[p].selected = false;
+    shuffled[p].giftCount = 0;
   }
   return shuffled;
 };
@@ -185,5 +185,9 @@ const deleteAll = () => {
   ion-button {
     zoom: 1.5;
   }
+}
+ion-list-header {
+  font-size: 1.2em;
+  font-weight: bold;
 }
 </style>
