@@ -1,0 +1,18 @@
+export const kidsData = [
+    { name: "Benjamin", deleted: false, giftCount: 0 },
+    { name: "Landon", deleted: false, giftCount: 0 },
+    { name: "Mariah", deleted: false, giftCount: 0 },
+    { name: "Nikelle", deleted: false, giftCount: 0 },
+    { name: "David", deleted: false, giftCount: 0 },
+    { name: "Tayson", deleted: false, giftCount: 0 },
+    { name: "Kayla", deleted: false, giftCount: 0 },
+    { name: "Logan", deleted: false, giftCount: 0 },
+    { name: "Kylee", deleted: false, giftCount: 0 },
+    { name: "Robert", deleted: false, giftCount: 0 },
+    { name: "Tyler", deleted: false, giftCount: 0 },
+    { name: "Karla", deleted: false, giftCount: 0 },
+    { name: "Justin", deleted: false, giftCount: 0 },
+    { name: "Emily", deleted: false, giftCount: 0 },
+    { name: "Kenna", deleted: false, giftCount: 0 },
+    { name: "Owen", deleted: false, giftCount: 0 },
+];

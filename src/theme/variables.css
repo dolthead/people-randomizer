@@ -1,2 +1,11 @@
 /* For information on how to create your own theme, please refer to:
 http://ionicframework.com/docs/theming/ */
+
+
+/* redefine success color as darkgreen */
+:root {
+  --ion-color-success: #128012;
+  --ion-color-success-rgb: 0,100,0;
+  --ion-color-success-contrast: #fff;
+  --ion-color-success-contrast-rgb: 255,255,
+}
