@@ -1,0 +1,7 @@
+{
+  "name": "people-randomizer",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "vue-vite"
+}
