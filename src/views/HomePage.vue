@@ -4,10 +4,10 @@
       <ion-toolbar color="success">
         <ion-title>Gift Randomizer</ion-title>
         <ion-buttons slot="end">
-          <ion-button icon-only color="light" @click="shufflePeople()">
+          <ion-button icon-only color="light" @click="shufflePeople()" aria-label="Shuffle names">
             <ion-icon slot="icon-only" :icon="shuffleSharp"></ion-icon>
           </ion-button>
-          <ion-button icon-only color="light" @click="deleteAll()">
+          <ion-button icon-only color="light" @click="deleteAll()" aria-label="Delete and start over">
             <ion-icon slot="icon-only" :icon="trashSharp"></ion-icon>
           </ion-button>
         </ion-buttons>
@@ -24,7 +24,7 @@
 
             <ion-item-sliding v-for="(person, index) in list" :key="person.name" v-show="!person.deleted">
                 <ion-item @click="selectPerson(listNo, index)" :class="person.selected ? 'selected' : ''">
-                <ion-label>{{ person.name }}</ion-label>
+                <ion-label>{{ (index + 1) }}. {{ person.name }}</ion-label>
                 <ion-buttons slot="end">
                   <ion-button v-show="person.selected" @click="incrementCount(listNo)" size="small">
                     <ion-icon slot="icon-only" :icon="addCircleSharp"></ion-icon>
@@ -70,7 +70,7 @@ import { grandkidsData } from '@/grandkids';
 import { kidsData } from '@/kids';
 import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar, IonButtons, IonButton, IonIcon, IonItemSliding, IonItem, IonLabel, IonItemOptions, IonItemOption, IonListHeader, IonList } from '@ionic/vue';
 import { addCircleSharp, giftSharp, removeCircleSharp, shuffleSharp, trashSharp } from 'ionicons/icons';
-import { onMounted, toRaw } from 'vue';
+import { nextTick, onMounted, toRaw } from 'vue';
 import { ref } from 'vue';
 
 const lists = ref<any[][]>([[], [], []]);
@@ -102,12 +102,15 @@ const selectPerson = (listNo: number, index: number) => {
 const incrementCount = (listNo: number) => {
   const personIndex = lists.value[listNo].findIndex((p: any) => p.selected);
   lists.value[listNo][personIndex].giftCount += 1;
-  const nextIndex = lists.value[listNo][personIndex].giftCount % 2 
+  const nextIndex = (lists.value[listNo][personIndex].giftCount % 2) === 1
     ? Math.min(personIndex + 1, lists.value[listNo].length - 1)
     : Math.max(personIndex - 1, 0);
-  lists.value[listNo][personIndex].selected = false;
-  lists.value[listNo][nextIndex].selected = true;
-  saveAll();
+  nextTick(() => {
+    lists.value[listNo][personIndex].selected = false;
+    lists.value[listNo][nextIndex].selected = true;
+    nextTick(saveAll);
+    // saveAll();
+  });
 };
 
 const decrementCount = (person: any) => {
@@ -132,7 +135,7 @@ const selectFirsts = () => {
 };
 
 const shufflePeople = () => {
-  if (confirm('Shuffle the lists?')) {
+  if (confirm('Shuffle the names?')) {
     lists.value[0] = shuffleList(lists.value[0]);
     lists.value[1] = shuffleList(lists.value[1]);
     lists.value[2] = structuredClone(toRaw(lists.value[1])).toReversed();
@@ -159,7 +162,7 @@ const saveAll = () => {
 };
 
 const deleteAll = () => {
-  if (confirm('Delete all data?')) {
+  if (confirm('Delete all data and start over?')) {
     localStorage.removeItem('lists');
     loadData();
   }
