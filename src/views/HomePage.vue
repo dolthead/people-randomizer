@@ -2,7 +2,7 @@
   <ion-page>
     <ion-header>
       <ion-toolbar color="success">
-        <ion-title>Gift Randomizer</ion-title>
+        <ion-title>Family Gift Randomizer</ion-title>
         <ion-buttons slot="end">
           <ion-button icon-only color="light" @click="shufflePeople()" aria-label="Shuffle names">
             <ion-icon slot="icon-only" :icon="shuffleSharp"></ion-icon>
@@ -26,7 +26,7 @@
                 <ion-item @click="selectPerson(listNo, index)" :class="person.selected ? 'selected' : ''">
                 <ion-label>{{ (index + 1) }}. {{ person.name }}</ion-label>
                 <ion-buttons slot="end">
-                  <ion-button v-show="person.selected" @click="incrementCount(listNo)" size="small">
+                  <ion-button v-show="person.selected" @click.stop="incrementCount(listNo)" size="small">
                     <ion-icon slot="icon-only" :icon="addCircleSharp"></ion-icon>
                   </ion-button>
                   <!-- <ion-button v-show="person.selected && person.giftCount > 0" @click="decrementCount(listNo)" size="small">
@@ -69,8 +69,8 @@
 import { grandkidsData } from '@/grandkids';
 import { kidsData } from '@/kids';
 import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar, IonButtons, IonButton, IonIcon, IonItemSliding, IonItem, IonLabel, IonItemOptions, IonItemOption, IonListHeader, IonList } from '@ionic/vue';
-import { addCircleSharp, giftSharp, removeCircleSharp, shuffleSharp, trashSharp } from 'ionicons/icons';
-import { nextTick, onMounted, toRaw } from 'vue';
+import { addCircleSharp, giftSharp, shuffleSharp, trashSharp } from 'ionicons/icons';
+import { onMounted, toRaw } from 'vue';
 import { ref } from 'vue';
 
 const lists = ref<any[][]>([[], [], []]);
@@ -105,12 +105,8 @@ const incrementCount = (listNo: number) => {
   const nextIndex = (lists.value[listNo][personIndex].giftCount % 2) === 1
     ? Math.min(personIndex + 1, lists.value[listNo].length - 1)
     : Math.max(personIndex - 1, 0);
-  nextTick(() => {
-    lists.value[listNo][personIndex].selected = false;
-    lists.value[listNo][nextIndex].selected = true;
-    nextTick(saveAll);
-    // saveAll();
-  });
+  selectPerson(listNo, nextIndex);
+  saveAll();
 };
 
 const decrementCount = (person: any) => {
@@ -153,6 +149,7 @@ const shuffleList = (list: any[]): any[] => {
   for (let p = 0; p < shuffled.length; p++) {
     shuffled[p].selected = false;
     shuffled[p].giftCount = 0;
+    shuffled[p].deleted = false;
   }
   return shuffled;
 };
